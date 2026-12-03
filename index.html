@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate AI Matrix Hub</title>
+<style>
+  :root {
+    --bg-color: #030d0a;
+    --neon-green: #00ffaa;
+    --ocean-teal: #00a896;
+    --card-bg: rgba(4, 28, 22, 0.85);
+    --border-color: #00ffa755;
+    --text-color: #e0fff5;
+    --rainbow: linear-gradient(90deg, #ff0055, #ffaa00, #00ffaa, #00aaff, #aa00ff, #ff0055);
+  }
+
+  body {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 20px;
+    background-image: radial-gradient(circle at 50% 50%, #00382b 0%, #030d0a 100%);
+    min-height: 100vh;
+  }
+
+  h1 {
+    text-align: center;
+    color: var(--neon-green);
+    text-shadow: 0 0 15px var(--neon-green);
+    font-size: 2.2rem;
+    margin-bottom: 5px;
+  }
+
+  .rainbow-text {
+    background: var(--rainbow);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: rainbowGrad 4s linear infinite;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 25px;
+  }
+
+  @keyframes rainbowGrad {
+    0% { background-position: 0% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 18px;
+    box-shadow: 0 0 10px rgba(0, 255, 170, 0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    backdrop-filter: blur(5px);
+  }
+
+  .card:hover {
+    border-color: var(--neon-green);
+    box-shadow: 0 0 20px rgba(0, 255, 170, 0.4);
+    transform: translateY(-3px);
+  }
+
+  .card h3 {
+    margin-top: 0;
+    color: var(--neon-green);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .tag {
+    font-size: 0.75rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(0, 255, 170, 0.15);
+    border: 1px solid var(--neon-green);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .status-visited {
+    background: #003311;
+    color: #00ff66;
+    border: 1px solid #00ff66;
+  }
+
+  .status-not-visited {
+    background: #440011;
+    color: #ff3366;
+    border: 1px solid #ff3366;
+  }
+
+  .desc { font-size: 0.9rem; color: #a0d8c6; margin-bottom: 10px; }
+  .price { font-size: 0.85rem; font-weight: bold; color: #ffd700; margin-bottom: 12px; }
+
+  button.access-btn {
+    width: 100%;
+    padding: 10px;
+    background: linear-gradient(45deg, var(--ocean-teal), var(--neon-green));
+    border: none;
+    color: #000;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(0, 255, 170, 0.3);
+    transition: 0.2s;
+  }
+
+  button.access-btn:hover {
+    filter: brightness(1.2);
+    box-shadow: 0 0 15px rgba(0, 255, 170, 0.8);
+  }
+
+  /* Modal Dialog */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85);
+    z-index: 999;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .modal {
+    background: #061c16;
+    border: 2px solid var(--neon-green);
+    border-radius: 12px;
+    padding: 25px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 0 30px var(--neon-green);
+    text-align: center;
+  }
+
+  .modal input {
+    width: 80%;
+    padding: 10px;
+    margin: 15px 0;
+    border-radius: 6px;
+    border: 1px solid var(--neon-green);
+    background: #020a08;
+    color: var(--neon-green);
+    text-align: center;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  .modal-btns {
+    display: flex;
+    justify-content: space-around;
+  }
+
+  .modal-btns button {
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    font-weight: bold;
+  }
+
+  .btn-submit { background: var(--neon-green); color: #000; }
+  .btn-cancel { background: #ff3366; color: #fff; }
+
+  /* History Console & Control Bar */
+  .history-box {
+    max-width: 1400px;
+    margin: 30px auto 0;
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 15px;
+  }
+
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .history-header h2 {
+    color: var(--neon-green);
+    font-size: 1.2rem;
+    margin: 0;
+  }
+
+  .reset-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  .reset-btn {
+    background: rgba(255, 51, 102, 0.2);
+    border: 1px solid #ff3366;
+    color: #ff3366;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+
+  .reset-btn:hover {
+    background: #ff3366;
+    color: #fff;
+  }
+
+  .history-list {
+    max-height: 150px;
+    overflow-y: auto;
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: #70dfb8;
+  }
+</style>
+</head>
+<body>
+
+  <h1>AI AGENTS & ENGINE DIRECTORY</h1>
+  <div class="rainbow-text">Protected Portal — Dynamic Interactive Access</div>
+
+  <div class="grid-container" id="ai-grid"></div>
+
+  <div class="history-box">
+    <div class="history-header">
+      <h2>Access History Log (Saved Locally)</h2>
+      <div class="reset-btns">
+        <button class="reset-btn" onclick="clearHistory()">Clear History Log</button>
+        <button class="reset-btn" onclick="clearVisitedStatus()">Reset Visited Status</button>
+      </div>
+    </div>
+    <div class="history-list" id="history-log">No entries recorded yet.</div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="pwd-modal" onclick="handleOutsideClick(event)">
+    <div class="modal" onclick="event.stopPropagation()">
+      <h3 style="color: var(--neon-green); margin-top:0;">SECURITY GATEWAY</h3>
+      <p id="modal-title">Enter Access Code to Proceed</p>
+      <input type="password" id="pwd-input" placeholder="Enter Password..." onkeydown="handleKeyPress(event)">
+      <div id="modal-error" style="color: #ff3366; font-size: 0.8rem; height: 18px; margin-bottom: 5px;"></div>
+      <div class="modal-btns">
+        <button class="btn-submit" onclick="verifyPassword()">UNLOCK & LAUNCH</button>
+        <button class="btn-cancel" onclick="closeModal()">CANCEL</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const AI_DATA = [
+    { name: "Rosebud AI", type: "AI Game Builder", price: "Free tier / $15+ Pro", desc: "Text-to-Game engine for generating 2D/3D browser games through prompt editing.", url: "https://www.rosebud.ai/" },
+    { name: "Replit AI", type: "Vibe Coding Platform", price: "Free / $25 Core", desc: "Full-stack code generation, execution, and automated deployment agent.", url: "https://replit.com/" },
+    { name: "Lovable.dev", type: "App Builder", price: "Free / $20 Pro", desc: "Turns natural language prompts directly into full-stack web applications.", url: "https://lovable.dev/" },
+    { name: "Base44", type: "No-Code Builder", price: "Free / $16 Pro", desc: "Generates web applications, databases, and backend APIs without code.", url: "https://base44.com/" },
+    { name: "Jan AI / Jan v3.5", type: "Local Engine", price: "100% Free Open Source", desc: "Offline, private ChatGPT alternative running local models like Jan-v3.5 on desktop.", url: "https://jan.ai/" },
+    { name: "Vane AI", type: "Coding & Workflow", price: "Freemium / Paid Tier", desc: "Automated coding assistant for high-speed software development tasks.", url: "https://vane.ai/" },
+    { name: "OpenCode", type: "Open Development", price: "Free / Community", desc: "Open-source framework for building and customizing AI software agents.", url: "https://opencode.ai/" },
+    { name: "WhisperX", type: "Voice / Speech Engine", price: "Free Open Source", desc: "Advanced speech recognition with word-level timestamper and speaker identification.", url: "https://github.com/m-bain/whisperX" },
+    { name: "Invoke AI", type: "Studio Image Generator", price: "Free Local / $20 Cloud", desc: "Professional image synthesis tool built for visual artists and creative teams.", url: "https://invoke-ai.com/" },
+    { name: "Flux v2", type: "Image Generation Model", price: "Pay-per-API / Commercial Tier", desc: "High-precision image generation engine with photorealistic rendering.", url: "https://blackforestlabs.ai/" },
+    { name: "AI Fluency Platform", type: "Enterprise Training", price: "$45 / seat / year", desc: "Enterprise assessment & interactive workspace training tool for workforce AI adoption.", url: "https://www.quantumleapacademy.org/platform" },
+    { name: "ChatGPT (GPT-3.5 / GPT-4 / GPT-4o / GPT-5 / GPT-6.1 Astra)", type: "LLM Flagship Suite", price: "Free / $20 Plus / Enterprise", desc: "Multimodal frontier model family for text, code, voice interaction, and reasoning.", url: "https://chatgpt.com/" },
+    { name: "Claude (Opus / Sonnet / Haiku)", type: "LLM Suite", price: "Free / $20 Pro / API pricing", desc: "Anthropic's flagship LLMs known for long context, advanced reasoning, and coding.", url: "https://claude.ai/" },
+    { name: "Gemini Suite (3.1 Pro / Advanced)", type: "Google LLM", price: "Free / $19.99 Advanced", desc: "Google's deep multimodal LLM integrated across Workspace, Search, and Cloud.", url: "https://gemini.google.com/" },
+    { name: "Grok (Grok 1 / Grok 4)", type: "xAI Model", price: "Included in X Premium ($8-$16/mo)", desc: "xAI's flagship models featuring real-time data synthesis and vision reasoning.", url: "https://grok.x.ai/" },
+    { name: "DeepSeek", type: "Open LLM", price: "Free Web / Low-cost API", desc: "High-efficiency open reasoning and coding models with low compute footprint.", url: "https://www.deepseek.com/" },
+    { name: "NVIDIA AI Foundation", type: "Hardware & Cloud Models", price: "Enterprise Licensing / API Pay", desc: "NVIDIA NIM microservices and enterprise AI deployment frameworks.", url: "https://www.nvidia.com/en-us/ai-data-science/" },
+    { name: "Meta Llama (Llama 2 / Llama 4)", type: "Open Weight LLM", price: "Free Open Source", desc: "Meta's flagship open-weights foundation models for self-hosted applications.", url: "https://www.llama.com/" },
+    { name: "Alibaba Qwen", type: "Multilingual LLM", price: "Free Open Source / Cloud API", desc: "Alibaba's open foundation model family specializing in coding and math.", url: "https://github.com/QwenLM/Qwen" },
+    { name: "Mistral / Le Chat", type: "Open & Commercial LLM", price: "Free Chat / Usage API", desc: "High-efficiency European LLM provider focusing on open weights and fast speed.", url: "https://mistral.ai/" },
+    { name: "Perplexity / Perplexity Pro / Comet", type: "AI Search Engine", price: "Free / $20 Pro", desc: "AI web research search engine with cited live web sources and deep synthesis.", url: "https://www.perplexity.ai/" }
+  ];
+
+  let currentTargetIndex = null;
+
+  function initApp() {
+    renderCards();
+    renderHistory();
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('ai-grid');
+    grid.innerHTML = '';
+
+    AI_DATA.forEach((ai, idx) => {
+      const isVisited = localStorage.getItem(`visited_${idx}`) === 'true';
+
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `
+        <h3>${ai.name} <span class="tag">${ai.type}</span></h3>
+        <div class="status-badge ${isVisited ? 'status-visited' : 'status-not-visited'}">
+          ${isVisited ? 'STATUS: VISITED' : 'STATUS: NOT VISITED YET'}
+        </div>
+        <div class="desc">${ai.desc}</div>
+        <div class="price">Pricing: ${ai.price}</div>
+        <button class="access-btn" onclick="openAuthModal(${idx})">LAUNCH LINK</button>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openAuthModal(index) {
+    currentTargetIndex = index;
+    const pwdInput = document.getElementById('pwd-input');
+    pwdInput.value = '';
+    document.getElementById('modal-error').innerText = '';
+    document.getElementById('modal-title').innerText = `Accessing: ${AI_DATA[index].name}`;
+    document.getElementById('pwd-modal').style.display = 'flex';
+    setTimeout(() => pwdInput.focus(), 50);
+  }
+
+  function closeModal() {
+    document.getElementById('pwd-modal').style.display = 'none';
+    currentTargetIndex = null;
+  }
+
+  function handleOutsideClick(event) {
+    if (event.target.id === 'pwd-modal') {
+      closeModal();
+    }
+  }
+
+  function handleKeyPress(event) {
+    if (event.key === 'Enter') {
+      verifyPassword();
+    }
+  }
+
+  function verifyPassword() {
+    if (currentTargetIndex === null) return;
+    const pwd = document.getElementById('pwd-input').value;
+    const errorDiv = document.getElementById('modal-error');
+    const ai = AI_DATA[currentTargetIndex];
+    const timeStamp = new Date().toLocaleString();
+
+    if (pwd === 'codegeas') {
+      localStorage.setItem(`visited_${currentTargetIndex}`, 'true');
+      logHistory(`[${timeStamp}] SUCCESS: Authorized access to ${ai.name}`);
+      const targetUrl = ai.url;
+      closeModal();
+      renderCards();
+      window.open(targetUrl, '_blank');
+    } else {
+      errorDiv.innerText = 'INVALID PASSWORD! Access Denied.';
+      logHistory(`[${timeStamp}] FAILED: Invalid password attempt for ${ai.name}`);
+    }
+  }
+
+  function logHistory(msg) {
+    let history = JSON.parse(localStorage.getItem('ai_hub_history') || '[]');
+    history.unshift(msg);
+    if (history.length > 30) history.pop();
+    localStorage.setItem('ai_hub_history', JSON.stringify(history));
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const history = JSON.parse(localStorage.getItem('ai_hub_history') || '[]');
+    const container = document.getElementById('history-log');
+    if (history.length === 0) {
+      container.innerHTML = 'No entries recorded yet.';
+      return;
+    }
+    container.innerHTML = history.join('<br>');
+  }
+
+  function clearHistory() {
+    if (confirm('Sigurado ka bang gusto mong burahin ang buong Access History Log?')) {
+      localStorage.removeItem('ai_hub_history');
+      renderHistory();
+    }
+  }
+
+  function clearVisitedStatus() {
+    if (confirm('Sigurado ka bang gusto mong ibalik sa NOT VISITED YET ang lahat ng AI tools?')) {
+      AI_DATA.forEach((_, idx) => {
+        localStorage.removeItem(`visited_${idx}`);
+      });
+      renderCards();
+    }
+  }
+
+  window.onload = initApp;
+</script>
+</body>
+</html>
